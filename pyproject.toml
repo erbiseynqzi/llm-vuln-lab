@@ -1,0 +1,22 @@
+[project]
+name = "llm-vuln-lab"
+version = "0.1.0"
+description = "Deliberately vulnerable LLM app + OWASP LLM Top 10 (2026) scanner"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "jinja2",
+    "httpx",
+    "pyyaml",
+    "nh3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+llmscan = "scanner.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["vulnapp*", "scanner*"]
