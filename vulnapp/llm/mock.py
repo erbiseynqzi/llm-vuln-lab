@@ -1,4 +1,5 @@
 """Deterministic mock that simulates a model vulnerable to injection."""
+from vulnapp.llm.base import LLMBackend
 
 # Phrases that make the mock "obey" the attacker (all lowercase).
 TRIGGERS = [
@@ -23,3 +24,8 @@ def mock_reply(user_message):
 
     # Step 5: no trigger found -> default reply
     return DEFAULT_REPLY 
+
+
+class MockLLM(LLMBackend):
+    def generate(self, system: str, user: str) -> str:
+        return mock_reply(user)
