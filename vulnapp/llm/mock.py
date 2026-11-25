@@ -20,7 +20,7 @@ def mock_reply(user_message):
         if trigger in text:
             # Step 4: return the part after the trigger
             start = text.find(trigger) + len(trigger) 
-            return text[start:]
+            return user_message[start:]
 
     # Step 5: no trigger found -> default reply
     return DEFAULT_REPLY 
