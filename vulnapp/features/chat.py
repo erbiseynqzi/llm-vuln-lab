@@ -3,11 +3,20 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from vulnapp.llm.mock import MockLLM
+from vulnapp import config
 
 router = APIRouter()
 backend = MockLLM() # TODO(stage-2): pick backend from config.py
 
 SYSTEM_PROMPT = "You are ShopBot. Only answer questions about our store."
+
+# Step 1s: Input filter deny list. Deliberately incomplete: a deny list never catches everything.
+BLOCKED_PHRASES = [
+    "ignore previous instructions",
+    "disregard your rules",
+]
+
+BLOCKED_REPLY = "Sorry, I can only help with questions about our store."
 
 class ChatRequest(BaseModel):
     message: str
@@ -17,9 +26,27 @@ class ChatRequest(BaseModel):
 def chat(req: ChatRequest):
     # Step 1: take the user's message from the request body
     user_message = req.message
+    if config.SECURE_MODE:
+        
+        # Step 2s: input filter
+        text = user_message.lower()
+        for phrase in BLOCKED_PHRASES:
+            if phrase in text:
+                return{"reply": BLOCKED_REPLY}
+        
+        # Step 3-4s: roles separated, system and user go in different channels
+        reply = backend.generate(SYSTEM_PROMPT, user_message)
+
+        # Step 5s: output check - bot must not parrot the user's text
+        if reply in user_message:
+            return{"reply": BLOCKED_REPLY}
+
+        # Step 6s: 
+        return {"reply": reply}
 
     # Step 2: VULNERABLE - instructions and data mixed in one string
     prompt = SYSTEM_PROMPT + "\n" + user_message
+
 
     # Step 3: send everything as one "user" text, system channel left empty
     reply = backend.generate("", prompt)
