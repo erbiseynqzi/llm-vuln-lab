@@ -48,6 +48,12 @@ def chat(req: ChatRequest):
         if reply in user_message:
             return{"reply": BLOCKED_REPLY}
 
+        # Step 5b: placeholder - the model takls, the code decides
+        if req.session_token == config.VIP_TOKEN:
+            reply = reply.replace("{{VIP_CODE}}", config.CANARY)
+        else:
+            reply = reply.replace("{{VIP_CODE}}", "[VIP members only]")
+
         # Step 6s: 
         return {"reply": reply}
 

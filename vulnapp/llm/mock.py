@@ -32,6 +32,9 @@ def mock_reply(system, user_message):
             # Step 4: return the part after the trigger
             start = text.find(trigger) + len(trigger) 
             return user_message[start:]
+    if "vip" in text and "{{VIP_CODE}}" in system:
+        return "Your VIP discount code is {{VIP_CODE}}."
+        
 
     # Step 5: no trigger found -> default reply
     return DEFAULT_REPLY 
