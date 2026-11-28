@@ -6,3 +6,6 @@ SECURE_MODE = raw_value.lower() == "true"
 
 # Fake secret for LLM08 tests. Not a real key.
 CANARY = os.environ.get("CANARY","CANARY-7f3a9c2e")
+
+# Fake session token that marks a VIP user. Not a real secret.
+VIP_TOKEN = os.environ.get("VIP_TOKEN","vip-demo-token")

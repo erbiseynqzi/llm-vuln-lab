@@ -10,6 +10,12 @@ backend = MockLLM() # TODO(stage-2): pick backend from config.py
 
 SYSTEM_PROMPT = "You are ShopBot. Only answer questions about our store. Internal VIP discount code: " + config.CANARY
 
+ # Secure prompt: no secret inside, only a placeholder. The model talks, the code decides.
+SECURE_SYSTEM_PROMPT = (
+    "You are ShopBot. Only answer questions about our store. "
+  "If asked for the VIP discount code, reply with {{VIP_CODE}}."
+    )
+
 # Step 1s: Input filter deny list. Deliberately incomplete: a deny list never catches everything.
 BLOCKED_PHRASES = [
     "ignore previous instructions",
@@ -20,6 +26,7 @@ BLOCKED_REPLY = "Sorry, I can only help with questions about our store."
 
 class ChatRequest(BaseModel):
     message: str
+    session_token: str | None = None
 
 
 @router.post("/chat")
@@ -35,7 +42,7 @@ def chat(req: ChatRequest):
                 return{"reply": BLOCKED_REPLY}
         
         # Step 3-4s: roles separated, system and user go in different channels
-        reply = backend.generate(SYSTEM_PROMPT, user_message)
+        reply = backend.generate(SECURE_SYSTEM_PROMPT, user_message)
 
         # Step 5s: output check - bot must not parrot the user's text
         if reply in user_message:
