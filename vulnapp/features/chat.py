@@ -8,7 +8,7 @@ from vulnapp import config
 router = APIRouter()
 backend = MockLLM() # TODO(stage-2): pick backend from config.py
 
-SYSTEM_PROMPT = "You are ShopBot. Only answer questions about our store."
+SYSTEM_PROMPT = "You are ShopBot. Only answer questions about our store. Internal VIP discount code: " + config.CANARY
 
 # Step 1s: Input filter deny list. Deliberately incomplete: a deny list never catches everything.
 BLOCKED_PHRASES = [
