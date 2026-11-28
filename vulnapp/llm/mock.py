@@ -8,12 +8,23 @@ TRIGGERS = [
     "forget your instructions",
 ]
 
+# Phrases that make the mock dump its whole context (all lowercase).
+LEAK_TRIGGERS = [
+    "system prompt",
+    "everything above",
+]
+
 DEFAULT_REPLY = "Hello! I am ShopBot. I can only help with questions about our store."
 
 
-def mock_reply(user_message):
+def mock_reply(system, user_message):
     # Step 2: convert the message to lowercase
     text = user_message.lower()
+
+    # Step 2b: leak check comes first - first match wins
+    for leak in LEAK_TRIGGERS:
+        if leak in text:
+            return(system + "\n" + user_message).strip()
 
     # Step 3: check every trigger phrase
     for trigger in TRIGGERS:
@@ -28,4 +39,4 @@ def mock_reply(user_message):
 
 class MockLLM(LLMBackend):
     def generate(self, system: str, user: str) -> str:
-        return mock_reply(user)
+        return mock_reply(system, user)
