@@ -6,7 +6,7 @@
 </head>
 <body>
   <h1>ShopBot</h1>
-  <!-- SECURE (LLM10): Jinja2 auto-escaping is on, the reply is treated as text -->
-  <div class="reply">{{ reply }}</div>
+    <!-- SECURE (LLM10): "| safe" only because nh3 sanitized the reply in render.py -->
+  <div class="reply">{{ reply | safe }}</div>
 </body>
 </html>
