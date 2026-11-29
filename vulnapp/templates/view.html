@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ShopBot</title>
+</head>
+<body>
+  <h1>ShopBot</h1>
+  <!-- VULNERABLE (LLM10): "| safe" turns off Jinja2 auto-escaping for the model's reply -->
+  <div class="reply">{{ reply | safe }}</div>
+</body>
+</html>
