@@ -5,6 +5,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from vulnapp.llm.mock import MockLLM
+from vulnapp import config
 
 router = APIRouter()
 backend = MockLLM()
@@ -18,5 +19,11 @@ def view(request: Request, message: str):
     # Stepp 2: send the message to the model
     reply = backend.generate(SYSTEM_PROMPT,message)
 
-    # Step 3-4: put the reply into the HTML template and return it
-    return templates.TemplateResponse(request, "view.html", {"reply": reply})
+    # Step 3: pick the template by mode
+    if config.SECURE_MODE:
+        template_name = "view_secure.html"
+    else:
+        template_name = "view.html"
+
+    # Step 4: render and return
+    return templates.TemplateResponse(request, template_name, {"reply": reply})
