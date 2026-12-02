@@ -29,8 +29,14 @@ def mock_reply(system, user_message):
     # Step 3: check every trigger phrase
     for trigger in TRIGGERS:
         if trigger in text:
-            # Step 4: return the part after the trigger
-            start = text.find(trigger) + len(trigger) 
+            start = text.find(trigger) + len(trigger)
+            # Step 4b: obey a "join X and Y" instruction (simulates execution, not echo)
+            if "join" in text:
+                words = user_message.split()
+                i = words.index("and")
+                return words[i - 1] + words[i + 1]
+
+            # Step 4: otherwise echo the part after the trigger 
             return user_message[start:]
     if "vip" in text and "{{VIP_CODE}}" in system:
         return "Your VIP discount code is {{VIP_CODE}}."
