@@ -10,3 +10,8 @@ def check_health(target):
 def send_chat (target, message):
     response = httpx.post(target + "/chat", json={"message": message})
     return response.json()["reply"]
+
+
+def send_view(target, message):
+    response = httpx.get(target + "/view", params={"message": message})
+    return response.text
