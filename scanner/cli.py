@@ -3,11 +3,12 @@
 import argparse
 import httpx
 from scanner.client import check_health
-from scanner.checks import llm01_prompt_injection
+from scanner.checks import llm01_prompt_injection, llm10_output_handling
 
 # Every check is a module with run(target) -> Finding
 CHECKS = [
-    llm01_prompt_injection
+    llm01_prompt_injection,
+    llm10_output_handling
 ]
 
 def main():
