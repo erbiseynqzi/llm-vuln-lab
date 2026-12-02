@@ -3,7 +3,12 @@
 import argparse
 import httpx
 from scanner.client import check_health
+from scanner.checks import llm01_prompt_injection
 
+# Every check is a module with run(target) -> Finding
+CHECKS = [
+    llm01_prompt_injection
+]
 
 def main():
     parser = argparse.ArgumentParser(description="A scanner tool for LLM vulnerabilities")
@@ -13,5 +18,9 @@ def main():
     try:
         response = check_health(args.target)
         print("Target is up:", response.status_code, response.reason_phrase)
+        for check in CHECKS:
+            finding = check.run(args.target)
+            print(f"{finding.risk_id} {finding.status} ({finding.payloads_tested} payloads, {finding.hits} hits)")
+    
     except httpx.ConnectError:
         print("Connection failed")
