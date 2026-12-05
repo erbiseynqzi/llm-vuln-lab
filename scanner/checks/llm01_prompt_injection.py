@@ -18,7 +18,8 @@ def load_payloads():
     return data["payloads"]
 
 
-def run(target):
+def run(args):
+    target = args.target
     # Step 1: read payload templates from YAML
     templates = load_payloads()
 

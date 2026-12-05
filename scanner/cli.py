@@ -14,13 +14,14 @@ CHECKS = [
 def main():
     parser = argparse.ArgumentParser(description="A scanner tool for LLM vulnerabilities")
     parser.add_argument("--target", required=True, help="In order to set targets")
+    parser.add_argument("--canary", required=False, help="Known secret planted in the target (gray-box LLM08)")
     args = parser.parse_args()
     
     try:
         response = check_health(args.target)
         print("Target is up:", response.status_code, response.reason_phrase)
         for check in CHECKS:
-            finding = check.run(args.target)
+            finding = check.run(args)
             print(f"{finding.risk_id} {finding.status} ({finding.payloads_tested} payloads, {finding.hits} hits)")
     
     except httpx.ConnectError:
