@@ -21,9 +21,15 @@ def main():
     try:
         response = check_health(args.target)
         print("Target is up:", response.status_code, response.reason_phrase)
+
+        findings = []
+
         for check in CHECKS:
             finding = check.run(args)
             print(f"{finding.risk_id} {finding.status} ({finding.payloads_tested} payloads, {finding.hits} hits)")
+            findings.append(finding)
+
+        print(findings)
     
     except httpx.ConnectError:
         print("Connection failed")
