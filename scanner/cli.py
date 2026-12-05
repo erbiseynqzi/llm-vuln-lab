@@ -4,6 +4,7 @@ import argparse
 import httpx
 from scanner.client import check_health
 from scanner.report import write_json
+from scanner.report import write_markdown
 from scanner.checks import llm01_prompt_injection, llm10_output_handling, llm08_hidden_context
 
 # Every check is a module with run(target) -> Finding
@@ -32,6 +33,8 @@ def main():
 
         write_json(findings, "report.json")
         print("Report saved: report.json")
+        write_markdown(findings, args.target, "report.md")
+        print("Report saved: report.md")
     
     except httpx.ConnectError:
         print("Connection failed")
