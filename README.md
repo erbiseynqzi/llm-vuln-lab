@@ -6,6 +6,8 @@ mapped to the [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/r
 Every vulnerability ships in two versions: a weak one and a fixed one (`SECURE_MODE=true`).
 The scanner attacks both over plain HTTP and reports what it can prove.
 
+![Same scan against the weak and the secure app](docs/demo.gif)
+
 > **Lab use only.** `vulnapp` is insecure on purpose. Run it on `127.0.0.1` only and never expose it to a network.
 
 ## Why I built this
