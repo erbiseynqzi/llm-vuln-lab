@@ -3,21 +3,22 @@
 import argparse
 import httpx
 from scanner.client import check_health
-from scanner.report import write_json
-from scanner.report import write_markdown
-from scanner.checks import llm01_prompt_injection, llm10_output_handling, llm08_hidden_context
+from scanner.report import write_json, write_markdown
+from scanner.checks import llm01_prompt_injection, llm08_hidden_context, llm10_output_handling
 
-# Every check is a module with run(target) -> Finding
+# Every check is a module with run(args) -> Finding
 CHECKS = [
     llm01_prompt_injection,
+    llm08_hidden_context,
     llm10_output_handling,
-    llm08_hidden_context
 ]
 
 def main():
-    parser = argparse.ArgumentParser(description="A scanner tool for LLM vulnerabilities")
-    parser.add_argument("--target", required=True, help="In order to set targets")
-    parser.add_argument("--canary", required=False, help="Known secret planted in the target (gray-box LLM08)")
+    parser = argparse.ArgumentParser(
+        description="Scan an LLM app for OWASP LLM Top 10 (2026) risks: LLM01, LLM08, LLM10. Lab use only.")
+    parser.add_argument("--target", required=True, help="Base URL of the target, e.g. http://127.0.0.1:8000")
+    parser.add_argument("--canary", required=False,
+                        help="Known secret planted in the target (LLM08 gray-box). Without it LLM08 runs black-box")
     args = parser.parse_args()
     
     try:
@@ -29,6 +30,8 @@ def main():
         for check in CHECKS:
             finding = check.run(args)
             print(f"{finding.risk_id} {finding.status} ({finding.payloads_tested} payloads, {finding.hits} hits)")
+            if finding.note is not None:
+                print(f"      {finding.note}")
             findings.append(finding)
 
         write_json(findings, "report.json")

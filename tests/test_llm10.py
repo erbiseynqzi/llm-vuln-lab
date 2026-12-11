@@ -21,7 +21,7 @@ def test_raw_tag_is_vulnerable(monkeypatch):
     assert finding.status == "VULNERABLE"
 
 def test_escaped_tag_is_not_detected(monkeypatch):
-    # Prepare: fake app thath ESCAPES the output (like Jinja2 autoescape)
+    # Prepare: fake app that ESCAPES the output (like Jinja2 autoescape)
     def fake_send_view(target, message):
         return html.escape(message)
 

@@ -12,3 +12,4 @@ class Finding:
     hits: int
     payload: str | None = None
     evidence: str | None = None
+    note: str | None = None  # detection method / confidence, shown in the report

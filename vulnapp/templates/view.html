@@ -6,7 +6,8 @@
 </head>
 <body>
   <h1>ShopBot</h1>
-  <!-- VULNERABLE (LLM10): "| safe" turns off Jinja2 auto-escaping for the model's reply -->
+  <!-- "| safe" turns off Jinja2 auto-escaping. Weak mode: raw model output (LLM10).
+       Secure mode: render.py sanitizes the reply with nh3 before it gets here. -->
   <div class="reply">{{ reply | safe }}</div>
 </body>
 </html>

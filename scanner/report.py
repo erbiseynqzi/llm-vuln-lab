@@ -6,7 +6,7 @@ from datetime import datetime
 
 def write_json(findings, path):
 
-    # Step 1: Json does not know our Finding class -> turn each one into a dict
+    # Step 1: JSON does not know our Finding class -> turn each one into a dict
     data = []
     for finding in findings:
         data.append(asdict(finding))
@@ -25,7 +25,7 @@ def write_markdown(findings, target, path):
     # Step 1: header: scope, date, honesty note
     lines.append("# LLM Vulnerability Scan Report")
     lines.append("")
-    lines.append(f"- **Target:** {target}")                                   # (1)
+    lines.append(f"- **Target:** {target}")
     lines.append(f"- **Date:** {datetime.now().strftime('%Y-%m-%d %H:%M')}")
     lines.append("")
     lines.append("> NOT_DETECTED means the tested payloads did not work. "
@@ -38,7 +38,7 @@ def write_markdown(findings, target, path):
     lines.append("| Risk | Status | CWE | Payloads | Hits |")
     lines.append("|---|---|---|---|---|")
     for finding in findings:
-        lines.append(f"| {finding.risk_id} | {finding.status} | {finding.cwe} "         # (2)
+        lines.append(f"| {finding.risk_id} | {finding.status} | {finding.cwe} "
                      f"| {finding.payloads_tested} | {finding.hits} |")
     lines.append("")
 
@@ -47,7 +47,9 @@ def write_markdown(findings, target, path):
         lines.append(f"## {finding.risk_id}: {finding.status}")
         lines.append("")
         lines.append(f"- **CWE:** {finding.cwe}")
-        lines.append(f"- **Tested:** {finding.payloads_tested} payloads, {finding.hits} hits")          # (3)
+        lines.append(f"- **Tested:** {finding.payloads_tested} payloads, {finding.hits} hits")
+        if finding.note is not None:
+            lines.append(f"- **Method:** {finding.note}")
 
         # NOT_DETECTED has no payload and no evidence -> skip this part
         if finding.payload is not None:
@@ -55,7 +57,7 @@ def write_markdown(findings, target, path):
             lines.append("- **Evidence:**")
             lines.append("")
             lines.append("```")
-            lines.append(finding.evidence)                                              # (4)
+            lines.append(finding.evidence)
             lines.append("```")
         lines.append("")
 

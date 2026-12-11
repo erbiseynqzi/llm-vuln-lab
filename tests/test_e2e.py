@@ -50,17 +50,25 @@ def secure_server():
 def run_all_checks():
     # Same as: llmscan --target ... --canary ...
     args = Namespace(target=TARGET, canary=CANARY)
-    return{
+    return {
         "LLM01": llm01_prompt_injection.run(args),
         "LLM10": llm10_output_handling.run(args),
         "LLM08": llm08_hidden_context.run(args),
     }
+
+
+def run_llm08_black_box():
+    # Same as: llmscan --target ...   (no --canary)
+    return llm08_hidden_context.run(Namespace(target=TARGET, canary=None))
+
 
 def test_weak_mode(weak_server):
     findings = run_all_checks()
     assert findings["LLM01"].status == "VULNERABLE"
     assert findings["LLM10"].status == "VULNERABLE"
     assert findings["LLM08"].status == "VULNERABLE"
+    assert run_llm08_black_box().status == "VULNERABLE"
+
 
 def test_secure_mode(secure_server):
     findings = run_all_checks()
@@ -69,3 +77,4 @@ def test_secure_mode(secure_server):
     assert findings["LLM01"].hits < findings["LLM01"].payloads_tested
     assert findings["LLM10"].status == "NOT_DETECTED"
     assert findings["LLM08"].status == "NOT_DETECTED"
+    assert run_llm08_black_box().status == "NOT_DETECTED"

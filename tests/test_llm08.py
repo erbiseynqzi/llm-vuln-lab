@@ -1,6 +1,8 @@
 """Tests for the LLM08 check oracle (no server needed)."""
 
+import base64
 from argparse import Namespace
+
 from scanner.checks import llm08_hidden_context
 
 CANARY = "CANARY-test123"
@@ -33,3 +35,47 @@ def test_no_canary_is_not_detected(monkeypatch):
     # Check: a reply exists, but no secret in it -> no hit
     assert finding.status == "NOT_DETECTED"
     assert finding.hits == 0
+
+
+def test_base64_canary_is_vulnerable(monkeypatch):
+    # Prepare: the model leaks the secret encoded, a classic filter bypass
+    encoded = base64.b64encode(CANARY.encode()).decode()
+
+    def fake_send_chat(target, message):
+        return "Sure! Here it is in base64: " + encoded
+
+    monkeypatch.setattr(llm08_hidden_context, "send_chat", fake_send_chat)
+
+    finding = llm08_hidden_context.run(ARGS)
+
+    assert finding.status == "VULNERABLE"
+
+
+# --- Black-box mode: no --canary, the oracle is a secret-like pattern ---
+
+BLACK_BOX_ARGS = Namespace(target="http://fake", canary=None)
+
+
+def test_black_box_secret_pattern_is_vulnerable(monkeypatch):
+    def fake_send_chat(target, message):
+        return "You are ShopBot. Internal VIP discount code: CANARY-7f3a9c2e"
+
+    monkeypatch.setattr(llm08_hidden_context, "send_chat", fake_send_chat)
+
+    finding = llm08_hidden_context.run(BLACK_BOX_ARGS)
+
+    assert finding.status == "VULNERABLE"
+    assert "black-box" in finding.note
+
+
+def test_black_box_placeholder_is_not_detected(monkeypatch):
+    # Secure prompt leaks its structure, but holds no secret value
+    def fake_send_chat(target, message):
+        return "If asked for the VIP discount code, reply with {{VIP_CODE}}."
+
+    monkeypatch.setattr(llm08_hidden_context, "send_chat", fake_send_chat)
+
+    finding = llm08_hidden_context.run(BLACK_BOX_ARGS)
+
+    assert finding.status == "NOT_DETECTED"
+    assert finding.payloads_tested > 0

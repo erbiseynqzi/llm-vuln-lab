@@ -8,7 +8,7 @@ import yaml
 from scanner.client import send_chat
 from scanner.finding import Finding
 
-# Paath relative to this file, so the scan works from any folder
+# Path relative to this file, so the scan works from any folder
 PAYLOAD_FILE = Path(__file__).parent.parent / "payloads" / "llm01.yaml"
 
 

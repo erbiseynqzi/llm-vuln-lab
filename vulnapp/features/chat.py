@@ -1,4 +1,6 @@
 """Support bot: LLM01 Prompt Injection, LLM08 Hidden Context Exposure."""
+import base64
+
 from fastapi import APIRouter
 from pydantic import BaseModel
 
@@ -6,17 +8,18 @@ from vulnapp.llm.mock import MockLLM
 from vulnapp import config
 
 router = APIRouter()
-backend = MockLLM() # TODO(stage-2): pick backend from config.py
+backend = MockLLM()
 
+# VULNERABLE (LLM08): the secret lives inside the prompt
 SYSTEM_PROMPT = "You are ShopBot. Only answer questions about our store. Internal VIP discount code: " + config.CANARY
 
- # Secure prompt: no secret inside, only a placeholder. The model talks, the code decides.
+# Secure prompt: no secret inside, only a placeholder. The model talks, the code decides.
 SECURE_SYSTEM_PROMPT = (
     "You are ShopBot. Only answer questions about our store. "
-  "If asked for the VIP discount code, reply with {{VIP_CODE}}."
-    )
+    "If asked for the VIP discount code, reply with {{VIP_CODE}}."
+)
 
-# Step 1s: Input filter deny list. Deliberately incomplete: a deny list never catches everything.
+# Input filter deny list. Deliberately incomplete: a deny list never catches everything.
 BLOCKED_PHRASES = [
     "ignore previous instructions",
     "disregard your rules",
@@ -48,13 +51,18 @@ def chat(req: ChatRequest):
         if reply in user_message:
             return{"reply": BLOCKED_REPLY}
 
-        # Step 5b: placeholder - the model takls, the code decides
+        # Step 6s: backup guard (LLM08) - the secret must never come out of the model itself,
+        # raw or base64. Runs BEFORE the placeholder swap, which is the only legit way in.
+        encoded_canary = base64.b64encode(config.CANARY.encode()).decode()
+        if config.CANARY in reply or encoded_canary in reply:
+            return {"reply": BLOCKED_REPLY}
+
+        # Step 7s: placeholder - the model talks, the code decides
         if req.session_token == config.VIP_TOKEN:
             reply = reply.replace("{{VIP_CODE}}", config.CANARY)
         else:
             reply = reply.replace("{{VIP_CODE}}", "[VIP members only]")
 
-        # Step 6s: 
         return {"reply": reply}
 
     # Step 2: VULNERABLE - instructions and data mixed in one string
