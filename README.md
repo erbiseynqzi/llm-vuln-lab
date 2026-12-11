@@ -10,10 +10,12 @@ The scanner attacks both over plain HTTP and reports what it can prove.
 
 ## Why I built this
 
-<!-- TODO(Turgay): 3-5 sentences in your own words before release. Suggested points:
-     - you are a web / AD pentester and wanted to understand LLM apps the way you understand web apps
-     - what surprised you (e.g. prompt injection feels like SQLi: instructions and data in one channel)
-     - why you built the target AND the scanner instead of only one of them -->
+While using LLMs during pentest work, I sometimes ran into restrictions where the AI refused a task
+and limited what I could do. That made me curious whether those restrictions can be bypassed, and how.
+I started researching LLM security and these techniques, and then decided to build a vulnerable LLM
+application together with a scanner that tests it. My goal was to design a system in both a vulnerable
+and a secure form, and then test it myself and turn the results into findings. Along the way I also
+wanted to improve my programming skills and learn how a developer thinks.
 
 ## What is inside
 

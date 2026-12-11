@@ -16,7 +16,10 @@ vulnerabilities themselves but the places where my own defenses and my own scann
 
 Each of these is described below, together with the test that now guards it.
 
-<!-- TODO(Turgay): 2-3 sentences: who you are and what you wanted to learn. -->
+I am Turgay Mammadli, a fourth-year Information Security undergraduate in Azerbaijan. Since around 2024 I have been
+researching and practising cybersecurity, both to deepen my knowledge and to sharpen my methods in real
+environments. When this project started, my programming level was enough to understand functions; along
+the way I learned to work with modules and methods, and to read and analyse code with much more ease.
 
 ## Setup
 
@@ -59,7 +62,9 @@ or remove the payload from the test set. The first is an endless cat-and-mouse g
 cherry-picking. I kept the bypass. The secure report now shows `2 payloads, 1 hits`: layered defenses
 reduce prompt injection risk, they do not remove it.
 
-<!-- TODO(Turgay): 1-2 sentences: why you chose the "3rd way" and what it taught you. -->
+Why I chose this: every layer makes the attack harder, but no set of layers gives a 100% defense
+against prompt injection. Hiding the bypass would have made the report look better and the project less
+honest. A scanner that only shows green results in secure mode would teach the wrong lesson.
 
 ## LLM08: Hidden Context Exposure
 
@@ -142,4 +147,8 @@ LLM02 and LLM03 (an agent with tools), a real local model through Ollama with re
 ratio (real models are not deterministic), browser-based verification of LLM10, and export to
 reporting platforms such as SysReptor.
 
-<!-- TODO(Turgay): closing 2-3 sentences: what you would tell another pentester starting with LLM apps. -->
+Most applications are built in a similar way to each other. Even in a mobile pentest, at some point you
+still need to know how to test an API or a web application. LLM applications are the same: some of their
+vulnerabilities work on principles close to web vulnerabilities. Prompt injection has some similarity to
+SQL injection, and improper output handling to XSS. So the knowledge and skills you already have from web
+testing can be connected to how LLMs work, and help you understand and test these vulnerabilities more easily.
